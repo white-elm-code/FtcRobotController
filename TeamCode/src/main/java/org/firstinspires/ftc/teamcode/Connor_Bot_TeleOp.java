@@ -13,6 +13,10 @@ public class Connor_Bot_TeleOp extends OpMode {
     // these are the class's variables for the different subsystems
     Robot robby;
 
+    private DcMotorEx leftPod;
+    private DcMotorEx rightPod;
+    private DcMotorEx strafePod;
+
     private DcMotorEx intakeMotor1;
     private DcMotorEx intakeMotor2;
 
@@ -28,10 +32,11 @@ public class Connor_Bot_TeleOp extends OpMode {
     private Servo leftShooterServo;
     private Servo rightShooterServo;
 
-    private double leftShooterServoPollenPosition;
-    private double leftShooterServoNectarPosition;
-    private double rightShooterServoPollenPosition;
-    private double rightShooterServoNectarPosition;
+    // define the positions for the different ball sizes (works because the servos are roughly programmed on a 180 degree max rotation)
+    private double rightShooterServoPollenPosition = 0.15;
+    private double rightShooterServoNectarPosition = 0.39;
+    private double leftShooterServoPollenPosition = 1.0 - rightShooterServoPollenPosition;
+    private double leftShooterServoNectarPosition = 1.0 - rightShooterServoNectarPosition;
 
     private DcMotorEx flywheel;
     private String flywheelMode;
@@ -48,6 +53,11 @@ public class Connor_Bot_TeleOp extends OpMode {
         // configure Robby's drivetrain
         robby.config("FORWARD", "REVERSE", "FORWARD", "REVERSE");
         robby.drivetrain.setMotorPower(1.0);
+
+        // configure the odometry pods
+        leftPod = hardwareMap.get(DcMotorEx.class, "front_left_drive");
+        rightPod = hardwareMap.get(DcMotorEx.class, "back_right_drive");
+        strafePod = hardwareMap.get(DcMotorEx.class, "back_left_drive");
 
         // configure the intake motors
         intakeMotor1 = hardwareMap.get(DcMotorEx.class, "intake_motor_1"); // powers the front intake and the vertical intake
@@ -66,11 +76,6 @@ public class Connor_Bot_TeleOp extends OpMode {
         // initialize the servos for the mixable shooter
         leftShooterServo = hardwareMap.get(Servo.class, "left_shooter_servo"); // powers the left shooter positioning servo
         rightShooterServo = hardwareMap.get(Servo.class, "right_shooter_servo"); // powers the right shooter positioning servo
-        // define the positions for the different ball sizes (works because the servos are roughly programmed on a 180 degree max rotation)
-        rightShooterServoPollenPosition = 0.18;
-        rightShooterServoNectarPosition = 0.39;
-        leftShooterServoPollenPosition = 1.0 - rightShooterServoPollenPosition;
-        leftShooterServoNectarPosition = 1.0 - rightShooterServoNectarPosition;
 
         // initialize the flywheel
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
@@ -161,8 +166,10 @@ public class Connor_Bot_TeleOp extends OpMode {
         telemetry.addData("Flywheel Mode", flywheelMode);
         telemetry.addData("FlyV Target", flywheelVelocity + " tps");
         telemetry.addData("FlyV Real", flywheel.getVelocity() + " tps");
-        telemetry.addData("Right Servo Position", rightShooterServo.getPosition());
-        telemetry.addData("Left Servo Position", leftShooterServo.getPosition());
+        telemetry.addLine("Odometry Pods");
+        telemetry.addData("Left", leftPod.getCurrentPosition());
+        telemetry.addData("Right", rightPod.getCurrentPosition());
+        telemetry.addData("Strafe", strafePod.getCurrentPosition());
         telemetry.update();
     }
 }

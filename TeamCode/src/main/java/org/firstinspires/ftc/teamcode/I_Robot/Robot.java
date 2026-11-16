@@ -4,12 +4,10 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.autonomous.DrivetrainAuto;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.autonomous.mecanumAuto;
-import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.autonomous.tank2auto;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.teleop.Drivetrain;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.teleop.mecanum;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.teleop.tank2;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.teleop.tank4;
-import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.autonomous.tank4auto;
 import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.variables.constants.Constants;
 
 /*
@@ -44,13 +42,13 @@ public class Robot {
         this.drivetrainType = drivetrainType;
         this.hwMap = hwMap;
         switch (drivetrainType){
-            case TANK2: this.drivetrain = new tank2(); break;
-            case TANK4: this.drivetrain = new tank4(); break;
+            //case TANK2: this.drivetrain = new tank2(); break;
+            //case TANK4: this.drivetrain = new tank4(); break;
             case MECANUM: this.drivetrain = new mecanum(); break;
         }
         switch (drivetrainType){
-            case TANK2: this.drivetrainAuto = new tank2auto(); break;
-            case TANK4: this.drivetrainAuto = new tank4auto(); break;
+            //case TANK2: this.drivetrainAuto = new tank2auto(); break;
+            //case TANK4: this.drivetrainAuto = new tank4auto(); break;
             case MECANUM: this.drivetrainAuto = new mecanumAuto(); break;
         }
     }
