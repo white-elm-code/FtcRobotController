@@ -21,15 +21,6 @@ public class Connor_Bot_TeleOp extends OpMode {
     private DcMotorEx intakeMotor2;
     private DcMotorEx intakeMotor3;
 
-    private Servo intakeStopper;
-    private String intakeStopperMode = "open";
-    private double intakeStopperOpen = 1.0;
-    private double intakeStopperClosed = 0.6;
-
-    private Servo intakeDropper;
-    private double intakeDropperDrop = 0.0;
-    private double intakeDropperSecure = 1.0;
-
     private Servo leftShooterServo;
     private Servo rightShooterServo;
 
@@ -65,16 +56,6 @@ public class Connor_Bot_TeleOp extends OpMode {
         intakeMotor2 = hardwareMap.get(DcMotorEx.class, "intake_motor_2"); // powers the inner flapper thingy
         intakeMotor3 = hardwareMap.get(DcMotorEx.class, "intake_motor_3"); // powers the vertical intake
 
-        // initialize the intake stopper
-        intakeStopper = hardwareMap.get(Servo.class, "intake_stopper"); // stops balls from reaching the shooter
-        intakeStopperMode = "open";
-        intakeStopper.setPosition(intakeStopperOpen);
-
-        // initialize the intake dropper
-        intakeDropper = hardwareMap.get(Servo.class, "intake_dropper");
-        intakeDropper.setPosition(intakeDropperSecure);
-        intakeDropper.setPosition(intakeDropperDrop);
-
         // initialize the servos for the mixable shooter
         leftShooterServo = hardwareMap.get(Servo.class, "left_shooter_servo"); // powers the left shooter positioning servo
         rightShooterServo = hardwareMap.get(Servo.class, "right_shooter_servo"); // powers the right shooter positioning servo
@@ -107,7 +88,7 @@ public class Connor_Bot_TeleOp extends OpMode {
         // gamepad2 controls the shooting and intake
 
         // adjust shooter positioning (gamepad2)
-        if(gamepad2.aWasPressed()){ // toggle between pollen and nectar modes
+        if(gamepad2.psWasPressed()){ // toggle between pollen and nectar modes
             if(flywheelMode.equals("pollen")){ // toggle to nectar
                 flywheelMode = "nectar";
                 leftShooterServo.setPosition(leftShooterServoNectarPosition);
@@ -118,17 +99,6 @@ public class Connor_Bot_TeleOp extends OpMode {
                 leftShooterServo.setPosition(leftShooterServoPollenPosition);
                 rightShooterServo.setPosition(rightShooterServoPollenPosition);
                 flywheelVelocity = flywheelPollenVelocity;
-            }
-        }
-
-        // adjust intake stopper
-        if(gamepad2.bWasPressed()){
-            if(intakeStopperMode.equals("closed")){
-                intakeStopperMode = "open";
-                intakeStopper.setPosition(intakeStopperOpen);
-            }else{
-                intakeStopperMode = "closed";
-                intakeStopper.setPosition(intakeStopperClosed);
             }
         }
 
@@ -144,13 +114,35 @@ public class Connor_Bot_TeleOp extends OpMode {
         else flywheel.setVelocity(0.0); // otherwise, stop the flywheel
 
         // intake controls (gamepad2)
-        if(gamepad2.left_trigger > 0.05){ // if gamepad2's left trigger is pressed, spit out the nectar/pollen
-            intakeMotor1.setPower(gamepad2.left_trigger);
-            intakeMotor2.setPower(0.0); // stop the inner intake from destroying itself
-        }else if(gamepad2.right_trigger > 0.05){ // if gamepad2's right trigger is pressed, eat the nectar/pollen
-            intakeMotor1.setPower(-gamepad2.right_trigger);
-            intakeMotor2.setPower(-gamepad2.right_trigger);
-            intakeMotor3.setPower(gamepad2.right_trigger);
+
+        if(gamepad2.right_trigger>0.05||gamepad2.left_trigger>0.05){
+            if(gamepad2.right_trigger > 0.05){ // if gamepad2's right trigger is pressed, eat the nectar/pollen
+                intakeMotor1.setPower(-gamepad2.right_trigger);
+                intakeMotor2.setPower(-gamepad2.right_trigger);
+                intakeMotor3.setPower(gamepad2.right_trigger);
+            }else if(gamepad2.left_trigger > 0.05){ // if gamepad2's left trigger is pressed, spit out the nectar/pollen
+                intakeMotor1.setPower(gamepad2.left_trigger);
+                intakeMotor2.setPower(0.0); // stop the inner intake from destroying itself
+                intakeMotor3.setPower(-gamepad2.left_trigger);
+            }
+        }else if(gamepad2.triangle || gamepad2.circle || gamepad2.square || gamepad2.cross){
+            if(gamepad2.triangle){ // power top in
+                intakeMotor1.setPower(0.0);
+                intakeMotor2.setPower(-1.0);
+                intakeMotor3.setPower(1.0);
+            }else if(gamepad2.circle){ // power bottom in
+                intakeMotor1.setPower(-1.0);
+                intakeMotor2.setPower(0.0);
+                intakeMotor3.setPower(0.0);
+            }else if(gamepad2.square){ // power top out
+                intakeMotor1.setPower(0.0);
+                intakeMotor2.setPower(0.0);
+                intakeMotor3.setPower(-1.0);
+            }else if(gamepad2.cross){ // power bottom out
+                intakeMotor1.setPower(1.0);
+                intakeMotor2.setPower(0.0);
+                intakeMotor3.setPower(0.0);
+            }
         }else{ // otherwise, stop the intake
             intakeMotor1.setPower(0.0);
             intakeMotor2.setPower(0.0);
@@ -171,7 +163,6 @@ public class Connor_Bot_TeleOp extends OpMode {
         telemetry.addLine();
         telemetry.addData("Drive Power", robby.drivetrain.getMotorPower() * 100 + "%");
         telemetry.addLine();
-        telemetry.addData("IntakeStopper Mode", intakeStopperMode);
         telemetry.addData("Flywheel Mode", flywheelMode);
         telemetry.addData("FlyV Target", flywheelVelocity + " tps");
         telemetry.addData("FlyV Real", flywheel.getVelocity() + " tps");
