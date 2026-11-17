@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.I_Robot.Robot;
+import org.firstinspires.ftc.teamcode.I_Robot.drivetrain.variables.constants.Constants;
 
 @Autonomous
 public class Connor_Bot_Auto extends OpMode {
@@ -86,35 +87,15 @@ public class Connor_Bot_Auto extends OpMode {
     @Override
     public void loop() {
 
-        // gamepad1 controls the driving
-        // gamepad2 controls the shooting and intake
+        // shoot
+        robby.driveAuto(10.0, Constants.DISTANCE_UNITS.INCHES, Constants.DIRECTION.FORWARD, 500);
+        robby.driveAuto(90.0, Constants.DISTANCE_UNITS.DEGREES, Constants.DIRECTION.ROTATE_LEFT, 500);
+        robby.driveAuto(2.0, Constants.DISTANCE_UNITS.FEET, Constants.DIRECTION.FORWARD, 500);
+        robby.driveAuto(90.0, Constants.DISTANCE_UNITS.DEGREES, Constants.DIRECTION.ROTATE_RIGHT, 500);
+        robby.driveAuto(7.0, Constants.DISTANCE_UNITS.FEET, Constants.DIRECTION.FORWARD, 500);
+        robby.driveAuto(2.0, Constants.DISTANCE_UNITS.FEET, Constants.DIRECTION.STRAFE_LEFT, 500);
 
-        // adjust shooter positioning (gamepad2)
-        if (gamepad2.aWasPressed()) { // toggle between pollen and nectar modes
-            if (flywheelMode.equals("pollen")) { // toggle to nectar
-                flywheelMode = "nectar";
-                leftShooterServo.setPosition(leftShooterServoNectarPosition);
-                rightShooterServo.setPosition(rightShooterServoNectarPosition);
-                flywheelVelocity = flywheelNectarVelocity;
-            } else { // toggle to pollen
-                flywheelMode = "pollen";
-                leftShooterServo.setPosition(leftShooterServoPollenPosition);
-                rightShooterServo.setPosition(rightShooterServoPollenPosition);
-                flywheelVelocity = flywheelPollenVelocity;
-            }
-        }
-
-        // telemetry
-        telemetry.addLine("ConnorBot Data");
-        telemetry.addLine();
-        telemetry.addData("Drive Power", robby.drivetrain.getMotorPower() * 100 + "%");
-        telemetry.addLine();
-        telemetry.addData("IntakeStopper Mode", intakeStopperMode);
-        telemetry.addData("Flywheel Mode", flywheelMode);
-        telemetry.addData("FlyV Target", flywheelVelocity + " tps");
-        telemetry.addData("FlyV Real", flywheel.getVelocity() + " tps");
-        telemetry.addLine("Odometry Pods");
-        telemetry.update();
+        requestOpModeStop(); // exit autonomous
     }
 
     // intake functions
@@ -150,6 +131,20 @@ public class Connor_Bot_Auto extends OpMode {
     }
     public void stopFlywheel(){
         flywheel.setVelocity(0.0);
+    }
+
+    // shooter functions
+    public void setFlywheelModePollen(){
+        flywheelMode = "pollen";
+        leftShooterServo.setPosition(leftShooterServoPollenPosition);
+        rightShooterServo.setPosition(rightShooterServoPollenPosition);
+        flywheelVelocity = flywheelPollenVelocity;
+    }
+    public void setFlywheelModeNectar(){
+        flywheelMode = "nectar";
+        leftShooterServo.setPosition(leftShooterServoNectarPosition);
+        rightShooterServo.setPosition(rightShooterServoNectarPosition);
+        flywheelVelocity = flywheelNectarVelocity;
     }
 
 

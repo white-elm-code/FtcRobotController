@@ -19,6 +19,7 @@ public class Connor_Bot_TeleOp extends OpMode {
 
     private DcMotorEx intakeMotor1;
     private DcMotorEx intakeMotor2;
+    private DcMotorEx intakeMotor3;
 
     private Servo intakeStopper;
     private String intakeStopperMode = "open";
@@ -60,8 +61,9 @@ public class Connor_Bot_TeleOp extends OpMode {
         strafePod = hardwareMap.get(DcMotorEx.class, "back_left_drive");
 
         // configure the intake motors
-        intakeMotor1 = hardwareMap.get(DcMotorEx.class, "intake_motor_1"); // powers the front intake and the vertical intake
+        intakeMotor1 = hardwareMap.get(DcMotorEx.class, "intake_motor_1"); // powers the front intake
         intakeMotor2 = hardwareMap.get(DcMotorEx.class, "intake_motor_2"); // powers the inner flapper thingy
+        intakeMotor3 = hardwareMap.get(DcMotorEx.class, "intake_motor_3"); // powers the vertical intake
 
         // initialize the intake stopper
         intakeStopper = hardwareMap.get(Servo.class, "intake_stopper"); // stops balls from reaching the shooter
@@ -148,9 +150,11 @@ public class Connor_Bot_TeleOp extends OpMode {
         }else if(gamepad2.right_trigger > 0.05){ // if gamepad2's right trigger is pressed, eat the nectar/pollen
             intakeMotor1.setPower(-gamepad2.right_trigger);
             intakeMotor2.setPower(-gamepad2.right_trigger);
+            intakeMotor3.setPower(gamepad2.right_trigger);
         }else{ // otherwise, stop the intake
             intakeMotor1.setPower(0.0);
             intakeMotor2.setPower(0.0);
+            intakeMotor3.setPower(0.0);
         }
 
         // adjust drivetrain velocity (gamepad1)

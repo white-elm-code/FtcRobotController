@@ -72,45 +72,45 @@ public class mecanumAuto implements DrivetrainAuto {
      */
     private void forward (double distance, DISTANCE_UNITS units) {
         int ticks = getVerticalTicks(distance, units);
-        front_left_drive.setTargetPosition(-ticks);
-        back_left_drive.setTargetPosition(-ticks);
-        front_right_drive.setTargetPosition(-ticks);
-        back_right_drive.setTargetPosition(-ticks);
+        front_left_drive.setTargetPosition(ticks);
+        back_left_drive.setTargetPosition(ticks);
+        front_right_drive.setTargetPosition(ticks);
+        back_right_drive.setTargetPosition(ticks);
     }
     private void backward (double distance, DISTANCE_UNITS units) {
         int ticks = getVerticalTicks(distance, units);
-        front_left_drive.setTargetPosition(ticks);
-        back_left_drive.setTargetPosition(ticks);
-        front_right_drive.setTargetPosition(ticks);
-        back_right_drive.setTargetPosition(ticks);
+        front_left_drive.setTargetPosition(-ticks);
+        back_left_drive.setTargetPosition(-ticks);
+        front_right_drive.setTargetPosition(-ticks);
+        back_right_drive.setTargetPosition(-ticks);
     }
     private void strafeRight (double distance, DISTANCE_UNITS units) {
         int ticks = getHorizontalTicks(distance, units);
-        front_left_drive.setTargetPosition(-ticks);
-        back_left_drive.setTargetPosition(ticks);
-        front_right_drive.setTargetPosition(ticks);
-        back_right_drive.setTargetPosition(-ticks);
+        front_left_drive.setTargetPosition(ticks);
+        back_left_drive.setTargetPosition(-ticks);
+        front_right_drive.setTargetPosition(-ticks);
+        back_right_drive.setTargetPosition(ticks);
     }
     private void strafeLeft (double distance, DISTANCE_UNITS units) {
         int ticks = getHorizontalTicks(distance, units);
-        front_left_drive.setTargetPosition(ticks);
-        back_left_drive.setTargetPosition(-ticks);
-        front_right_drive.setTargetPosition(-ticks);
-        back_right_drive.setTargetPosition(ticks);
-    }
-    private void rotateLeft (double degrees, DISTANCE_UNITS units) {
-        int ticks = (int) ((TICKS_PER_360_ROTATION * degrees) / 360.0);
-        front_left_drive.setTargetPosition(ticks);
+        front_left_drive.setTargetPosition(-ticks);
         back_left_drive.setTargetPosition(ticks);
-        front_right_drive.setTargetPosition(-ticks);
+        front_right_drive.setTargetPosition(ticks);
         back_right_drive.setTargetPosition(-ticks);
     }
-    private void rotateRight (double degrees, DISTANCE_UNITS units) {
+    private void rotateLeft (double degrees, DISTANCE_UNITS units) {
         int ticks = (int) ((TICKS_PER_360_ROTATION * degrees) / 360.0);
         front_left_drive.setTargetPosition(-ticks);
         back_left_drive.setTargetPosition(-ticks);
         front_right_drive.setTargetPosition(ticks);
         back_right_drive.setTargetPosition(ticks);
+    }
+    private void rotateRight (double degrees, DISTANCE_UNITS units) {
+        int ticks = (int) ((TICKS_PER_360_ROTATION * degrees) / 360.0);
+        front_left_drive.setTargetPosition(ticks);
+        back_left_drive.setTargetPosition(ticks);
+        front_right_drive.setTargetPosition(-ticks);
+        back_right_drive.setTargetPosition(-ticks);
     }
     // add rounding? (+0.5)
     private int getVerticalTicks(double distance, DISTANCE_UNITS units) {
