@@ -13,9 +13,9 @@ public class Connor_Bot_TeleOp extends OpMode {
     // these are the class's variables for the different subsystems
     Robot robby;
 
-    private DcMotorEx leftPod;
-    private DcMotorEx rightPod;
-    private DcMotorEx strafePod;
+    // private DcMotorEx leftPod;
+    // private DcMotorEx rightPod;
+    // private DcMotorEx strafePod;
 
     private DcMotorEx intakeMotor1;
     private DcMotorEx intakeMotor2;
@@ -29,6 +29,11 @@ public class Connor_Bot_TeleOp extends OpMode {
     private double rightShooterServoNectarPosition = 0.39;
     private double leftShooterServoPollenPosition = 1.0 - rightShooterServoPollenPosition;
     private double leftShooterServoNectarPosition = 1.0 - rightShooterServoNectarPosition;
+
+    public Servo flowerIntake;
+    String flowerMode;
+    private double flowerIntakeUp = 0.5;
+    private double flowerIntakeDown = 1.0;
 
     private DcMotorEx flywheel;
     private String flywheelMode;
@@ -47,9 +52,9 @@ public class Connor_Bot_TeleOp extends OpMode {
         robby.drivetrain.setMotorPower(1.0);
 
         // configure the odometry pods
-        leftPod = hardwareMap.get(DcMotorEx.class, "front_left_drive");
-        rightPod = hardwareMap.get(DcMotorEx.class, "back_right_drive");
-        strafePod = hardwareMap.get(DcMotorEx.class, "back_left_drive");
+        // leftPod = hardwareMap.get(DcMotorEx.class, "front_left_drive");
+        // rightPod = hardwareMap.get(DcMotorEx.class, "back_right_drive");
+        // strafePod = hardwareMap.get(DcMotorEx.class, "back_left_drive");
 
         // configure the intake motors
         intakeMotor1 = hardwareMap.get(DcMotorEx.class, "intake_motor_1"); // powers the front intake
@@ -75,6 +80,11 @@ public class Connor_Bot_TeleOp extends OpMode {
         leftShooterServo.setPosition(leftShooterServoPollenPosition);
         rightShooterServo.setPosition(rightShooterServoPollenPosition);
         flywheelVelocity = flywheelPollenVelocity;
+
+        // initialize the flower intake
+        flowerMode = "up";
+        flowerIntake = hardwareMap.get(Servo.class, "flower_power");
+        flowerIntake.setPosition(flowerIntakeUp);
 
         // return ok
         telemetry.addLine("HTTPS 200 OK");
@@ -102,6 +112,17 @@ public class Connor_Bot_TeleOp extends OpMode {
             }
         }
 
+        // adjust flower intake positioning (gamepad2)
+        if(gamepad2.triangleWasPressed()){ // toggle the flower intake up and down
+            if(flowerMode.equals("up")){ // toggle to down
+                flowerMode = "down";
+                flowerIntake.setPosition(flowerIntakeDown);
+            }else{ // toggle to up
+                flowerMode = "up";
+                flowerIntake.setPosition(flowerIntakeUp);
+            }
+        }
+
         // adjust flywheel velocity (gamepad2)
         if(gamepad2.dpadUpWasPressed()) flywheelVelocity += 100;
         else if(gamepad2.dpadDownWasPressed() && flywheelVelocity >= 100) flywheelVelocity -= 100;
@@ -126,11 +147,7 @@ public class Connor_Bot_TeleOp extends OpMode {
                 intakeMotor3.setPower(-gamepad2.left_trigger);
             }
         }else if(gamepad2.triangle || gamepad2.circle || gamepad2.square || gamepad2.cross){
-            if(gamepad2.triangle){ // power top in
-                intakeMotor1.setPower(0.0);
-                intakeMotor2.setPower(-1.0);
-                intakeMotor3.setPower(1.0);
-            }else if(gamepad2.circle){ // power bottom in
+            if(gamepad2.circle){ // power bottom in
                 intakeMotor1.setPower(-1.0);
                 intakeMotor2.setPower(0.0);
                 intakeMotor3.setPower(0.0);
@@ -166,10 +183,10 @@ public class Connor_Bot_TeleOp extends OpMode {
         telemetry.addData("Flywheel Mode", flywheelMode);
         telemetry.addData("FlyV Target", flywheelVelocity + " tps");
         telemetry.addData("FlyV Real", flywheel.getVelocity() + " tps");
-        telemetry.addLine("Odometry Pods");
-        telemetry.addData("Left", leftPod.getCurrentPosition());
-        telemetry.addData("Right", rightPod.getCurrentPosition());
-        telemetry.addData("Strafe", strafePod.getCurrentPosition());
+        // telemetry.addLine("Odometry Pods");
+        // telemetry.addData("Left", leftPod.getCurrentPosition());
+        // telemetry.addData("Right", rightPod.getCurrentPosition());
+        // telemetry.addData("Strafe", strafePod.getCurrentPosition());
         telemetry.update();
     }
 }
