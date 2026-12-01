@@ -37,9 +37,10 @@ public class Connor_Bot_TeleOp extends OpMode {
 
     private DcMotorEx flywheel;
     private String flywheelMode;
+    private String flywheelStatus;
     private int flywheelVelocity;
     private int flywheelPollenVelocity = 1100;
-    private int flywheelNectarVelocity = 1200;
+    private int flywheelNectarVelocity = 1220;
 
     @Override
     public void init(){
@@ -74,6 +75,7 @@ public class Connor_Bot_TeleOp extends OpMode {
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
         flywheel.setDirection(DcMotorEx.Direction.REVERSE);
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        flywheelStatus = "off";
 
         // set the shooter to a default position
         flywheelMode = "pollen";
@@ -100,11 +102,13 @@ public class Connor_Bot_TeleOp extends OpMode {
         // adjust shooter positioning (gamepad2)
         if(gamepad2.psWasPressed()){ // toggle between pollen and nectar modes
             if(flywheelMode.equals("pollen")){ // toggle to nectar
+                telemetry.speak("Activating Nectar Mode");
                 flywheelMode = "nectar";
                 leftShooterServo.setPosition(leftShooterServoNectarPosition);
                 rightShooterServo.setPosition(rightShooterServoNectarPosition);
                 flywheelVelocity = flywheelNectarVelocity;
             }else{ // toggle to pollen
+                telemetry.speak("Activating Pollen Mode");
                 flywheelMode = "pollen";
                 leftShooterServo.setPosition(leftShooterServoPollenPosition);
                 rightShooterServo.setPosition(rightShooterServoPollenPosition);
@@ -115,6 +119,7 @@ public class Connor_Bot_TeleOp extends OpMode {
         // adjust flower intake positioning (gamepad2)
         if(gamepad2.triangleWasPressed()){ // toggle the flower intake up and down
             if(flowerMode.equals("up")){ // toggle to down
+                telemetry.speak("Go Flower Power!!");
                 flowerMode = "down";
                 flowerIntake.setPosition(flowerIntakeDown);
             }else{ // toggle to up
@@ -130,9 +135,32 @@ public class Connor_Bot_TeleOp extends OpMode {
         else if(gamepad2.dpadLeftWasPressed() && flywheelVelocity >= 10) flywheelVelocity -= 10;
 
         // flywheel controls (gamepad2)
+        if(gamepad2.rightBumperWasPressed()){
+            if(flywheelStatus.equals("on")){
+                telemetry.speak("Deactivating Flywheel");
+                flywheelStatus="off";
+                flywheel.setVelocity(0.0);
+            }else{
+                telemetry.speak("Activating Flywheel");
+                flywheelStatus="on";
+                flywheel.setVelocity(flywheelVelocity);
+            }
+        }else if(gamepad2.leftBumperWasPressed()){
+            if(flywheelStatus.equals("on")){
+                telemetry.speak("Deactivating Flywheel");
+                flywheelStatus="off";
+                flywheel.setVelocity(0.0);
+            }else{
+                telemetry.speak("Activating Flywheel");
+                flywheelStatus="on";
+                flywheel.setVelocity(-flywheelVelocity);
+            }
+        }
+        /*
         if(gamepad2.right_bumper) flywheel.setVelocity(flywheelVelocity); // if gamepad2's left bumper is pressed, set the flywheel's velocity in ticks per second
         else if(gamepad2.left_bumper) flywheel.setVelocity(-flywheelVelocity);
         else flywheel.setVelocity(0.0); // otherwise, stop the flywheel
+        */
 
         // intake controls (gamepad2)
 
