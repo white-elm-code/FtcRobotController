@@ -40,7 +40,7 @@ public class Connor_Bot_TeleOp extends OpMode {
     private String flywheelStatus;
     private int flywheelVelocity;
     private int flywheelPollenVelocity = 1100;
-    private int flywheelNectarVelocity = 1220;
+    private int flywheelNectarVelocity = 1330;
 
     @Override
     public void init(){
@@ -90,6 +90,7 @@ public class Connor_Bot_TeleOp extends OpMode {
 
         // return ok
         telemetry.addLine("HTTPS 200 OK");
+        telemetry.speak("Go. Iron! Eagles!");
         telemetry.update();
     }
 
@@ -129,10 +130,22 @@ public class Connor_Bot_TeleOp extends OpMode {
         }
 
         // adjust flywheel velocity (gamepad2)
-        if(gamepad2.dpadUpWasPressed()) flywheelVelocity += 100;
-        else if(gamepad2.dpadDownWasPressed() && flywheelVelocity >= 100) flywheelVelocity -= 100;
-        else if(gamepad2.dpadRightWasPressed()) flywheelVelocity += 10;
-        else if(gamepad2.dpadLeftWasPressed() && flywheelVelocity >= 10) flywheelVelocity -= 10;
+        if(gamepad2.dpadUpWasPressed()) {
+            flywheelVelocity += 100;
+            if(flywheelStatus.equals("on")) flywheel.setVelocity(flywheelVelocity);
+        }
+        else if(gamepad2.dpadDownWasPressed() && flywheelVelocity >= 100) {
+            flywheelVelocity -= 100;
+            if(flywheelStatus.equals("on")) flywheel.setVelocity(flywheelVelocity);
+        }
+        else if(gamepad2.dpadRightWasPressed()) {
+            flywheelVelocity += 10;
+            if(flywheelStatus.equals("on")) flywheel.setVelocity(flywheelVelocity);
+        }
+        else if(gamepad2.dpadLeftWasPressed() && flywheelVelocity >= 10) {
+            flywheelVelocity -= 10;
+            if(flywheelStatus.equals("on")) flywheel.setVelocity(flywheelVelocity);
+        };
 
         // flywheel controls (gamepad2)
         if(gamepad2.rightBumperWasPressed()){
@@ -156,6 +169,7 @@ public class Connor_Bot_TeleOp extends OpMode {
                 flywheel.setVelocity(-flywheelVelocity);
             }
         }
+
         /*
         if(gamepad2.right_bumper) flywheel.setVelocity(flywheelVelocity); // if gamepad2's left bumper is pressed, set the flywheel's velocity in ticks per second
         else if(gamepad2.left_bumper) flywheel.setVelocity(-flywheelVelocity);
