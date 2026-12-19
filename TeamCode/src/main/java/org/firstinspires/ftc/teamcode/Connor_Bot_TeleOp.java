@@ -25,8 +25,8 @@ public class Connor_Bot_TeleOp extends OpMode {
     private Servo rightShooterServo;
 
     // define the positions for the different ball sizes (works because the servos are roughly programmed on a 180 degree max rotation)
-    private double rightShooterServoPollenPosition = 0.15;
-    private double rightShooterServoNectarPosition = 0.39;
+    private double rightShooterServoPollenPosition = 0.5; //0.15;
+    private double rightShooterServoNectarPosition = 0.3; //0.39;
     private double leftShooterServoPollenPosition = 1.0 - rightShooterServoPollenPosition;
     private double leftShooterServoNectarPosition = 1.0 - rightShooterServoNectarPosition;
 
@@ -39,7 +39,7 @@ public class Connor_Bot_TeleOp extends OpMode {
     private String flywheelMode;
     private String flywheelStatus;
     private int flywheelVelocity;
-    private int flywheelPollenVelocity = 1100;
+    private int flywheelPollenVelocity = 1200;
     private int flywheelNectarVelocity = 1330;
 
     @Override
@@ -73,7 +73,7 @@ public class Connor_Bot_TeleOp extends OpMode {
 
         // initialize the flywheel
         flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
-        flywheel.setDirection(DcMotorEx.Direction.REVERSE);
+        //flywheel.setDirection(DcMotorEx.Direction.REVERSE);
         flywheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         flywheelStatus = "off";
 
