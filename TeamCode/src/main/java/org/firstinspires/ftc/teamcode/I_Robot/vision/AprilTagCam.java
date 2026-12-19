@@ -18,12 +18,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AprilTagCam {
+
+    private String name;
     private AprilTagProcessor aprilTagProcessor;
     private VisionPortal visionPortal;
     private List<AprilTagDetection> allDetections = new ArrayList<>();
     private List<AprilTagSingleDetection> detectedSingleTags = new ArrayList<>();
     private List<AprilTagClusterDetection> detectedClusterTags = new ArrayList<>();
     private Telemetry telemetry;
+
+    public AprilTagCam(){
+        this.name = "Webcam 1";
+    }
+    public AprilTagCam(String name){
+        this.name = name;
+    }
 
     public void init(HardwareMap hwMap, Telemetry telemetry){
         this.telemetry = telemetry;
@@ -37,7 +46,7 @@ public class AprilTagCam {
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
-        builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
+        builder.setCamera(hwMap.get(WebcamName.class, this.name));
         builder.setCameraResolution(new Size(640, 480));
         builder.addProcessor(aprilTagProcessor);
 
@@ -67,12 +76,22 @@ public class AprilTagCam {
         return detectedClusterTags;
     }
 
+    public AprilTagSingleDetection getAprilTagSingleDetectionById(int id){
+        if(detectedSingleTags == null) return null;
+        for(AprilTagSingleDetection detection: detectedSingleTags){
+            if(detection.id == id){
+                return detection;
+            }
+        }
+        return null;
+    }
+
     public void displayDetectionTelemetry(AprilTagDetection detection){
         if(detection == null) return;
         if(detection instanceof AprilTagSingleDetection) displaySingleDetectionTelemetry((AprilTagSingleDetection) detection);
         else if(detection instanceof AprilTagClusterDetection) displayClusterDetectionTelemetry((AprilTagClusterDetection) detection);
     }
-    public void displaySingleDetectionTelemetry(AprilTagSingleDetection detection){
+    private void displaySingleDetectionTelemetry(AprilTagSingleDetection detection){
         if (detection.metadata != null) {
             telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
@@ -83,7 +102,7 @@ public class AprilTagCam {
             telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", detection.center.x, detection.center.y));
         }
     }
-    public void displayClusterDetectionTelemetry(AprilTagClusterDetection detection){
+    private void displayClusterDetectionTelemetry(AprilTagClusterDetection detection){
         telemetry.addLine(String.format("\n==== (Cluster) %s", detection.metadata.name));
         telemetry.addLine(String.format("Visibility: %d%% of cluster tags visible", detection.percentClusterFound));
         telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
