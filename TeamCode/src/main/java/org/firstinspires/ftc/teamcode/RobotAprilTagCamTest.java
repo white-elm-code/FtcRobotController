@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.I_Robot.vision.AprilTagCam;
@@ -8,6 +9,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 import java.util.List;
 
+
+@Disabled
 @Autonomous
 public class RobotAprilTagCamTest extends OpMode {
     AprilTagCam aprilTagCam = new AprilTagCam();

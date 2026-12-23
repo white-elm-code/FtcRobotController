@@ -7,8 +7,9 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.I_Robot.Robot;
+import org.firstinspires.ftc.teamcode.I_Robot.turret.TurretMotor;
+import org.firstinspires.ftc.teamcode.I_Robot.vision.AprilTagCam;
 
-@Disabled
 @TeleOp
 public class Connor_Bot_Red_TeleOp extends OpMode {
 
@@ -18,7 +19,6 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
     // intake variables
     private DcMotorEx intakeMotor1;
     private DcMotorEx intakeMotor2;
-    private DcMotorEx intakeMotor3;
 
     // shooter variables
     private Servo leftShooterServo;
@@ -43,8 +43,15 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
     private int flywheelPollenVelocity = 1200;
     private int flywheelNectarVelocity = 1330;
 
+    // april tag cam variables
+    private AprilTagCam aprilTagCam;
+
+    // turret variables
+    private TurretMotor turret;
+    private String turretMode = "auto";
+
     // alliance specific variables
-    private String[] targetCellNames = {"RED AUDIENCE", "RED SCORING"};
+    private String teamColor = "RED";
 
     @Override
     public void init(){
@@ -56,8 +63,7 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
 
         // initialize the intake motors
         intakeMotor1 = hardwareMap.get(DcMotorEx.class, "intake_motor_1"); // powers the front intake
-        intakeMotor2 = hardwareMap.get(DcMotorEx.class, "intake_motor_2"); // powers the inner flapper thingy
-        intakeMotor3 = hardwareMap.get(DcMotorEx.class, "intake_motor_3"); // powers the vertical intake
+        intakeMotor2 = hardwareMap.get(DcMotorEx.class, "intake_motor_2"); // powers the vertical intake
 
         // initialize the servos for the mixable shooter
         leftShooterServo = hardwareMap.get(Servo.class, "left_shooter_servo"); // powers the left shooter positioning servo
@@ -78,6 +84,15 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
         flowerIntake = hardwareMap.get(Servo.class, "flower_power");
         flowerIntake.setPosition(flowerIntakeUp);
 
+        // initialize the aprilTagCam
+        aprilTagCam = new AprilTagCam();
+        aprilTagCam.init(hardwareMap, telemetry);
+
+        // initialize the turret
+        turret = new TurretMotor();
+        turret.init(hardwareMap);
+        // calibrations go here
+
         // return ok
         telemetry.addLine("uciok");
         telemetry.addLine("readyok");
@@ -91,6 +106,37 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
 
         // gamepad1 controls the driving (and sometimes the shooting)
         // gamepad2 controls the shooting and intake
+
+        /*
+         * ======================================================================
+         * Gamepad 1 Controls
+         * ======================================================================
+         *
+         * home/ps -- override turret control
+         *
+         * dpadUp -- increase drivetrain power by 10%
+         * dpadDown -- decrease drivetrain power by 10%
+         * dpadLeft -- increase drivetrain power by 1%
+         * dpadRight -- decrease drivetrain power by 1%
+         *
+         * left_bumper -- rotate the turret left
+         * right_bumper -- rotate the turret right
+         *
+         * left_trigger -- rotate the robot left
+         * right_trigger -- rotate the robot right
+         *
+         * y/triangle --
+         * x/square --
+         * b/circle --
+         * a/cross --
+         *
+         * left_stick_x --
+         * left_stick_y -- drive the robot forward/backward
+         * right_stick_x -- strafe the robot left/right
+         * right_stick_y --
+         *
+         * ======================================================================
+         */
 
         /*
          * ======================================================================
@@ -197,31 +243,37 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
         if(gamepad2.right_trigger>0.05||gamepad2.left_trigger>0.05){
             if(gamepad2.right_trigger > 0.05){ // if gamepad2's right trigger is pressed, eat the nectar/pollen
                 intakeMotor1.setPower(-gamepad2.right_trigger);
-                intakeMotor2.setPower(-gamepad2.right_trigger);
-                intakeMotor3.setPower(gamepad2.right_trigger);
+                intakeMotor2.setPower(gamepad2.right_trigger);
             }else if(gamepad2.left_trigger > 0.05){ // if gamepad2's left trigger is pressed, spit out the nectar/pollen
                 intakeMotor1.setPower(gamepad2.left_trigger);
-                intakeMotor2.setPower(0.0); // stop the inner intake from destroying itself
-                intakeMotor3.setPower(-gamepad2.left_trigger);
+                intakeMotor2.setPower(-gamepad2.left_trigger);
             }
         }else if(gamepad2.circle || gamepad2.square || gamepad2.cross){
             if(gamepad2.circle){ // power bottom in
                 intakeMotor1.setPower(-1.0);
                 intakeMotor2.setPower(0.0);
-                intakeMotor3.setPower(0.0);
             }else if(gamepad2.square){ // power top out
                 intakeMotor1.setPower(0.0);
-                intakeMotor2.setPower(0.0);
-                intakeMotor3.setPower(-1.0);
+                intakeMotor2.setPower(-1.0);
             }else if(gamepad2.cross){ // power bottom out
                 intakeMotor1.setPower(1.0);
                 intakeMotor2.setPower(0.0);
-                intakeMotor3.setPower(0.0);
             }
         }else{ // otherwise, stop the intake
             intakeMotor1.setPower(0.0);
             intakeMotor2.setPower(0.0);
-            intakeMotor3.setPower(0.0);
+        }
+
+        // toggle between automatic and manual control of the turret (gamepad1)
+        if(gamepad1.psWasPressed()) turretMode = (turretMode.equals("auto"))?"manual":"auto";
+
+        // adjust the turret positioning (gamepad1 and gamepad2)
+        if(turretMode.equals("auto")){
+            // put the turret auto aligning code here
+        }else{
+            if(Math.abs(gamepad2.right_stick_x)>0.05) turret.setPower(gamepad2.right_stick_x/2);
+            else if(Math.abs(gamepad2.left_stick_x)>0.05) turret.setPower(gamepad2.left_stick_x);
+            else turret.setPower(((gamepad1.right_bumper)?0.5:0.0) + ((gamepad1.left_bumper)?-0.5:0.0));
         }
 
         // adjust drivetrain velocity (gamepad1)
@@ -234,10 +286,14 @@ public class Connor_Bot_Red_TeleOp extends OpMode {
         robby.drivetrain.drive(-gamepad1.left_stick_y, gamepad1.right_trigger - gamepad1.left_trigger, gamepad1.right_stick_x);
 
         // telemetry
-        telemetry.addLine("ConnorBot Data");
+        telemetry.addLine("ConnorBot: RED");
         telemetry.addLine();
         telemetry.addData("Drive Power", robby.drivetrain.getMotorPower() * 100 + "%");
         telemetry.addLine();
+        telemetry.addData("Flower Mode", flowerMode);
+        telemetry.addData("Turret Mode", turretMode);
+        telemetry.addLine();
+        telemetry.addData("Flywheel Status", flywheelStatus);
         telemetry.addData("Flywheel Mode", flywheelMode);
         telemetry.addData("FlyV Target", flywheelVelocity + " tps");
         telemetry.addData("FlyV Real", flywheel.getVelocity() + " tps");

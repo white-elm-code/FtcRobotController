@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
-public class Turret {
+public class TurretServo {
 
     // turret variables
     private String turretServoName;
@@ -27,8 +27,8 @@ public class Turret {
     private final ElapsedTime turretElapsedTimer = new ElapsedTime();
 
     // constructors
-    public Turret(){ this.turretServoName = "turretServo"; }
-    public Turret(String turretServoName){ this.turretServoName = turretServoName; }
+    public TurretServo(){ this.turretServoName = "turretServo"; }
+    public TurretServo(String turretServoName){ this.turretServoName = turretServoName; }
 
     public void init(HardwareMap hwMp, Telemetry telemetry){
         this.turretServo = hwMp.get(Servo.class, this.turretServoName);

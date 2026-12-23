@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.I_Robot.Robot;
 
-@Disabled
 @TeleOp
 public class Connor_Bot_TeleOp extends OpMode {
 
