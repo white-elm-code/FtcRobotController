@@ -4,14 +4,14 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.I_Robot.vision.AprilTagCam;
+import org.firstinspires.ftc.teamcode.I_Robot.subsystems.aprilTagCam.AprilTagCam;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 @Disabled
 @TeleOp
 public class TurretAutoAlignTutorial extends OpMode {
 
-    private AprilTagCam aprilTagCam = new AprilTagCam();
+    private AprilTagCam aprilTagCam;
     private TurretMechanismTutorial turret = new TurretMechanismTutorial();
 
     double[] stepSizes = {0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
@@ -19,7 +19,7 @@ public class TurretAutoAlignTutorial extends OpMode {
 
     @Override
     public void init(){
-        aprilTagCam.init(hardwareMap, telemetry);
+        aprilTagCam = new AprilTagCam(hardwareMap, telemetry);
         turret.init(hardwareMap);
 
         telemetry.addLine("Initialization Complete");

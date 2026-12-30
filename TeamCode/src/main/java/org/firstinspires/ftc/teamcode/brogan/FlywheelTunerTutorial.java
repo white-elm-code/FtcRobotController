@@ -29,7 +29,7 @@ public class FlywheelTunerTutorial extends OpMode {
         flywheelMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
         flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        telemetry.addLine("Init complete");
+        telemetry.addLine("Initialization complete");
     }
 
     @Override
