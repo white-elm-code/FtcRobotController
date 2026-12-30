@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.I_Robot.vision;
+package org.firstinspires.ftc.teamcode.I_Robot.subsystems.aprilTagCam;
 
 import android.util.Size;
 
@@ -19,7 +19,6 @@ import java.util.List;
 
 public class AprilTagCam {
 
-    private String name;
     private AprilTagProcessor aprilTagProcessor;
     private VisionPortal visionPortal;
     private List<AprilTagDetection> allDetections = new ArrayList<>();
@@ -27,14 +26,26 @@ public class AprilTagCam {
     private List<AprilTagClusterDetection> detectedClusterTags = new ArrayList<>();
     private Telemetry telemetry;
 
-    public AprilTagCam(){
-        this.name = "Webcam 1";
-    }
-    public AprilTagCam(String name){
-        this.name = name;
-    }
+    public AprilTagCam(HardwareMap hwMp, Telemetry telemetry){
+        this.telemetry = telemetry;
 
-    public void init(HardwareMap hwMap, Telemetry telemetry){
+        aprilTagProcessor = new AprilTagProcessor.Builder()
+                .setDrawTagID(true)
+                .setDrawTagOutline(true)
+                .setDrawAxes(true)
+                .setDrawCubeProjection(true)
+                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+                // .setLensIntrinsics(fx, fy, cx, cy) // calibrate for the Arducam
+                .build();
+
+        VisionPortal.Builder builder = new VisionPortal.Builder();
+        builder.setCamera(hwMp.get(WebcamName.class, "Webcam 1"));
+        builder.setCameraResolution(new Size(640, 480)); // replace with 1280 and 720 for the Arducam
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
+        builder.addProcessor(aprilTagProcessor);
+        visionPortal = builder.build();
+    }
+    public AprilTagCam(HardwareMap hwMap, Telemetry telemetry, String name){
         this.telemetry = telemetry;
 
         aprilTagProcessor = new AprilTagProcessor.Builder()
@@ -46,7 +57,7 @@ public class AprilTagCam {
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
-        builder.setCamera(hwMap.get(WebcamName.class, this.name));
+        builder.setCamera(hwMap.get(WebcamName.class, name));
         builder.setCameraResolution(new Size(640, 480));
         builder.addProcessor(aprilTagProcessor);
 
