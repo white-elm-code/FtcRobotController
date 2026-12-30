@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.I_Robot.turret;
+package org.firstinspires.ftc.teamcode.I_Robot.subsystems.turret;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -17,7 +17,7 @@ public class TurretMotor {
     private double goalX = 0.0;
     private double lastError = 0;
     private double angleTolerance = 0.2;
-    private final double MAX_POWER = 0.6;
+    private final double MAX_POWER = 1.0;
     private double power = 0;
 
     private int MAX_ENCODER_TICKS_LEFT = Integer.MIN_VALUE;
@@ -81,7 +81,7 @@ public class TurretMotor {
     // sets the power manually
     public void setPower(double power){
         power = Range.clip(power, -MAX_POWER, MAX_POWER);
-        if(MAX_ENCODER_TICKS_LEFT < turret.getCurrentPosition() || turret.getCurrentPosition() > MAX_ENCODER_TICKS_RIGHT) power = 0;
+        // if(MAX_ENCODER_TICKS_LEFT < turret.getCurrentPosition() || turret.getCurrentPosition() > MAX_ENCODER_TICKS_RIGHT) power = 0;
         turret.setPower(power);
     }
 
